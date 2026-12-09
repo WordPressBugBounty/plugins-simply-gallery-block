@@ -30,17 +30,23 @@ function pgc_sgb_remote_video_lookup($url, $provider)
 			$preferred_posters[] = $poster_base . 'maxresdefault.jpg';
 			break;
 		case 'vimeo':
-			preg_match('~^/([0-9]+)~', wp_parse_url($url, PHP_URL_PATH), $match);
-			$id = $match[1];
-			// Accept the legacy ID:hash link while using Vimeo's share format for oEmbed.
-			$lookup_url = preg_replace('~^(https?://(?:www\.)?vimeo\.com/[0-9]+):~i', '$1/', $url);
+			$vimeo = pgc_sgb_remote_video_get_vimeo_details(wp_parse_url($url));
+			if (!$vimeo) {
+				return pgc_sgb_remote_video_import_error('video_unavailable', __('Could not load this video. Check that the link is correct and the video can be embedded.', 'simply-gallery-block'));
+			}
+			$id = $vimeo['id'];
+			// Use Vimeo's share URL for oEmbed, including the Unlisted hash.
+			$lookup_url = 'https://vimeo.com/' . $id . ($vimeo['hash'] !== '' ? '/' . $vimeo['hash'] : '');
 			$endpoint = 'https://vimeo.com/api/oembed.json?width=1280&url=' . rawurlencode($lookup_url);
 			$poster_host = 'i.vimeocdn.com';
 			break;
 		case 'tiktok':
 			return pgc_sgb_remote_video_lookup_tiktok($url);
 		case 'videopress':
-			$id = explode('/', wp_parse_url($url, PHP_URL_PATH))[2];
+			$id = pgc_sgb_remote_video_get_videopress_id(wp_parse_url($url));
+			if ($id === '') {
+				return pgc_sgb_remote_video_import_error('unsupported_provider', __('Use a link to a single YouTube, Vimeo, VideoPress, or TikTok video.', 'simply-gallery-block'), 400);
+			}
 			$endpoint = 'https://public-api.wordpress.com/rest/v1.1/videos/' . $id;
 			$poster_host = 'videos.files.wordpress.com';
 			break;

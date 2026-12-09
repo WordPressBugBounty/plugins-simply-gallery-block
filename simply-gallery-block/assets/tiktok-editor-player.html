@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>TikTok</title>
+	<style>
+		body { margin: 0; background: #000; }
+		iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+	</style>
+</head>
+<body>
+	<script src="editor-player-channel.js"></script>
+	<script>
+		(() => {
+			const params = new URLSearchParams(window.location.search);
+			const id = params.get('id');
+			if (!id || !/^\d{15,24}$/.test(id)) return;
+			const channel = window.pgcSgbEditorPlayerChannel?.(params);
+
+			const origin = 'https://www.tiktok.com';
+			const src = new URL(`/player/v1/${id}`, origin);
+			src.searchParams.set('autoplay', '1');
+			src.searchParams.set('force_muted', '0');
+			src.searchParams.set('controls', params.get('controls') === '0' ? '0' : '1');
+			src.searchParams.set('loop', params.get('loop') === '1' ? '1' : '0');
+
+			const player = document.createElement('iframe');
+			player.title = 'TikTok';
+			player.allow = 'autoplay; fullscreen';
+			player.allowFullscreen = true;
+			player.referrerPolicy = 'strict-origin-when-cross-origin';
+			player.src = src.href;
+
+			let retried = false;
+			let unmuteRequested = false;
+			const command = (type) => player.contentWindow?.postMessage({ 'x-tiktok-player': true, type }, origin);
+			if (channel) channel.onCommand(command);
+			const onPlayerMessage = ({ origin: sender, source, data }) => {
+				if (sender !== origin || source !== player.contentWindow
+					|| !data || data['x-tiktok-player'] !== true) return;
+				// The player can report playing before reporting an autoplay failure.
+				if (data.type === 'onPlayerError' && data.value?.errorCode === 3002 && !retried) {
+					retried = true;
+					if (!channel) window.removeEventListener('message', onPlayerMessage);
+					src.searchParams.delete('autoplay');
+					src.searchParams.set('controls', '1');
+					player.src = src.href;
+					channel?.sendStatus('autoplayBlocked');
+				} else if (data.type === 'onPlayerReady') {
+					if (!retried) command('play');
+					channel?.sendStatus('onReady');
+				} else if (data.type === 'onStateChange') {
+					if (data.value === 1 && !unmuteRequested && !retried) {
+						unmuteRequested = true;
+						command('unMute');
+					}
+					if ([0, 1, 2].includes(data.value)) channel?.sendStatus(data.value);
+				}
+			};
+			window.addEventListener('message', onPlayerMessage);
+			document.body.appendChild(player);
+		})();
+	</script>
+</body>
+</html>

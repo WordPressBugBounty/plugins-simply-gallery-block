@@ -6,7 +6,7 @@
  * Description: Simply Gallery is a mixed media gallery plugin that lets you combine images, video, and audio in a single gallery. Supports HTML5 video, YouTube, Vimeo, and VideoPress, and adds a customizable lightbox to native WordPress galleries.
  * Author: GalleryCreator
  * Author URI: https://blockslib.com/
- * Version: 3.5.1
+ * Version: 3.5.2
  * Text Domain: simply-gallery-block
  * Domain Path: /languages
  * License: GPL2+
@@ -23,7 +23,7 @@ if ( !defined( 'ABSPATH' ) ) {
 if ( function_exists( 'pgc_sgb_fs' ) ) {
     pgc_sgb_fs()->set_basename( false, __FILE__ );
 } else {
-    define( 'PGC_SGB_VERSION', '3.5.1' );
+    define( 'PGC_SGB_VERSION', '3.5.2' );
     define( 'PGC_SGB_SLUG', 'simply-gallery-block' );
     define( 'PGC_SGB_BLOCK_PREF', 'wp-block-pgcsimplygalleryblock-' );
     define( 'PGC_SGB_PLUGIN_SLUG', 'pgc-simply-gallery-plugin' );
@@ -540,8 +540,14 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
         switch ( $json['type'] ?? '' ) {
             case 'create_post_thumbnail':
                 $post_id = ( isset( $json['postId'] ) ? absint( $json['postId'] ) : 0 );
-                if ( $post_id && current_user_can( 'add_post_meta', $post_id ) && current_user_can( 'edit_post', $post_id ) && current_user_can( 'upload_files' ) ) {
-                    $videoName_raw = ( isset( $json['name'] ) ? wp_unslash( $json['name'] ) : '' );
+                $has_poster_scope = array_key_exists( 'posterScope', $json );
+                $poster_scope = $json['posterScope'] ?? 'library';
+                if ( !$post_id || !in_array( $poster_scope, array('block', 'library'), true ) || $has_poster_scope && (get_post_type( $post_id ) !== 'attachment' || !wp_attachment_is( 'video', $post_id ) || !current_user_can( 'read_post', $post_id )) ) {
+                    break;
+                }
+                $can_save_poster = current_user_can( 'upload_files' ) && ($poster_scope === 'block' || current_user_can( 'add_post_meta', $post_id ) && current_user_can( 'edit_post', $post_id ));
+                if ( $can_save_poster ) {
+                    $videoName_raw = ( $has_poster_scope ? get_post_field( 'post_name', $post_id ) : (( isset( $json['name'] ) ? wp_unslash( $json['name'] ) : '' )) );
                     // Force a safe, traversal-free filename (no slashes, no dot-dot segments).
                     $poster_base = sanitize_file_name( $videoName_raw . '_poster.jpg' );
                     $poster_base = wp_basename( $poster_base );
@@ -598,6 +604,9 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
                                 $sideload = wp_handle_sideload( $file, array(
                                     'test_form' => false,
                                 ) );
+                                if ( $wp_filesystem->exists( $tmpPosterPath ) ) {
+                                    $wp_filesystem->delete( $tmpPosterPath );
+                                }
                                 if ( !empty( $sideload['error'] ) ) {
                                     $out['message']['poster'] = 'false';
                                     $out['message']['error'] = $sideload;
@@ -610,17 +619,40 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
                                         'post_status'    => 'inherit',
                                     ), $sideload['file'] );
                                     if ( is_wp_error( $attachment_id ) || !$attachment_id ) {
+                                        if ( $has_poster_scope ) {
+                                            wp_delete_file( $sideload['file'] );
+                                        }
                                         $out['message']['poster'] = 'false';
                                         $out['message']['error'] = 'Error: insert attachment';
                                     } else {
                                         require_once ABSPATH . 'wp-admin/includes/image.php';
                                         $meta_data = wp_generate_attachment_metadata( $attachment_id, $sideload['file'] );
                                         wp_update_attachment_metadata( $attachment_id, $meta_data );
-                                        $wp_filesystem->delete( $tmpPosterPath );
                                         $out['message']['metaData'] = $meta_data;
                                         $out['message']['sideload'] = $sideload;
                                         $out['message']['posterId'] = $attachment_id;
-                                        $out['message']['poster'] = set_post_thumbnail( $post_id, $attachment_id );
+                                        if ( !$has_poster_scope ) {
+                                            $out['message']['poster'] = set_post_thumbnail( $post_id, $attachment_id );
+                                            break;
+                                        }
+                                        $poster = pgc_sgb_media_folders_normalize_image_src( wp_get_attachment_image_src( $attachment_id, 'full' ) );
+                                        if ( !$poster || empty( $meta_data['width'] ) || empty( $meta_data['height'] ) || $poster_scope === 'library' && !wp_get_attachment_image( $attachment_id, 'thumbnail' ) ) {
+                                            wp_delete_attachment( $attachment_id, true );
+                                            $out['message']['poster'] = false;
+                                            break;
+                                        }
+                                        if ( $poster_scope === 'library' ) {
+                                            set_post_thumbnail( $post_id, $attachment_id );
+                                            if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
+                                                wp_delete_attachment( $attachment_id, true );
+                                                $out['message']['poster'] = false;
+                                                break;
+                                            }
+                                        }
+                                        $out['message']['poster'] = true;
+                                        $out['message']['posterData'] = array(
+                                            'id' => $attachment_id,
+                                        ) + $poster;
                                     }
                                 }
                             } else {
@@ -636,11 +668,36 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
                 break;
             case 'update_post_thumbnail':
                 $post_id = ( isset( $json['postId'] ) ? absint( $json['postId'] ) : 0 );
-                if ( $post_id && current_user_can( 'add_post_meta', $post_id ) ) {
-                    if ( intval( $json['value'] ) === 0 ) {
-                        $out['message'][$json['key']] = delete_post_thumbnail( $post_id );
-                    } else {
-                        $out['message'][$json['key']] = set_post_thumbnail( $post_id, intval( $json['value'] ) );
+                $include_poster = !empty( $json['includePoster'] );
+                if ( !$post_id || !current_user_can( 'edit_post', $post_id ) || !current_user_can( 'add_post_meta', $post_id ) ) {
+                    break;
+                }
+                if ( $include_poster && (get_post_type( $post_id ) !== 'attachment' || !wp_attachment_is( 'video', $post_id ) && !wp_attachment_is( 'audio', $post_id )) ) {
+                    break;
+                }
+                $thumbnail_id = ( isset( $json['value'] ) ? (int) $json['value'] : 0 );
+                if ( $thumbnail_id === 0 && !$include_poster && ($json['key'] ?? '') === 'deleted' ) {
+                    $out['message']['deleted'] = delete_post_thumbnail( $post_id );
+                    break;
+                }
+                if ( $thumbnail_id <= 0 || !current_user_can( 'read_post', $thumbnail_id ) || !wp_attachment_is_image( $thumbnail_id ) || !wp_get_attachment_image( $thumbnail_id, 'thumbnail' ) ) {
+                    break;
+                }
+                $poster = ( $include_poster ? pgc_sgb_media_folders_normalize_image_src( wp_get_attachment_image_src( $thumbnail_id, 'full' ) ) : null );
+                if ( $include_poster && !$poster ) {
+                    break;
+                }
+                if ( (int) get_post_thumbnail_id( $post_id ) !== $thumbnail_id ) {
+                    set_post_thumbnail( $post_id, $thumbnail_id );
+                }
+                $out['message']['added'] = (int) get_post_thumbnail_id( $post_id ) === $thumbnail_id;
+                if ( $include_poster && $out['message']['added'] ) {
+                    $out['message']['poster'] = array(
+                        'id' => $thumbnail_id,
+                    ) + $poster;
+                    if ( wp_attachment_is( 'audio', $post_id ) ) {
+                        $poster_attachment = wp_prepare_attachment_for_js( $thumbnail_id );
+                        $out['message']['poster']['imageSizes'] = $poster_attachment['sizes'] ?? array();
                     }
                 }
                 break;
@@ -740,7 +797,20 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
                 }
                 break;
             case 'get_attachments_for_admin':
-                $query = ( array_key_exists( 'query', $json ) ? $json['query'] : null );
+                $details_only = array_key_exists( 'detailsAttachmentId', $json );
+                if ( $details_only ) {
+                    $id = filter_var( $json['detailsAttachmentId'], FILTER_VALIDATE_INT, array(
+                        'options' => array(
+                            'min_range' => 1,
+                        ),
+                    ) );
+                    $query = ( $id ? array(
+                        'post__in'       => array($id),
+                        'posts_per_page' => 1,
+                    ) : null );
+                } else {
+                    $query = $json['query'] ?? null;
+                }
                 if ( !current_user_can( 'upload_files' ) || !$query ) {
                     $out['message']['success'] = false;
                 } else {
@@ -771,21 +841,26 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
                     }
                     $query = array_merge( $q_args, (array) $query );
                     $attachments_query = new WP_Query($query);
-                    $posts = array_map( 'wp_prepare_attachment_for_js', $attachments_query->posts );
                     $postsWithMeta = array();
                     $itemsMetaDataCollection = array();
-                    foreach ( $posts as $my_post ) {
+                    foreach ( $attachments_query->posts as $attachment ) {
+                        if ( $details_only && !current_user_can( 'read_post', $attachment->ID ) ) {
+                            continue;
+                        }
+                        $my_post = wp_prepare_attachment_for_js( $attachment );
+                        if ( !$my_post ) {
+                            continue;
+                        }
                         $meta_data = get_post_meta( $my_post['id'] );
                         $attachment_meta_data = wp_get_attachment_metadata( $my_post['id'], true );
+                        $saved_link = $meta_data['pgc_sgb_link'][0] ?? '';
+                        $link_fields = json_decode( $saved_link, true );
                         if ( $meta_data ) {
                             if ( isset( $meta_data['pgc_sgb_link'] ) || isset( $meta_data['pgc_sgb_tag'] ) ) {
                                 $itemSubMeta = array();
                                 $itemSubMeta['id'] = $my_post['id'];
-                                if ( isset( $meta_data['pgc_sgb_link'] ) ) {
-                                    $linkMeta = json_decode( $meta_data['pgc_sgb_link'][0], true );
-                                    if ( $linkMeta ) {
-                                        $itemSubMeta = array_merge( $itemSubMeta, $linkMeta );
-                                    }
+                                if ( is_array( $link_fields ) ) {
+                                    $itemSubMeta = array_merge( $itemSubMeta, $link_fields );
                                 }
                                 if ( isset( $meta_data['pgc_sgb_tag'] ) ) {
                                     $itemSubMeta['tags'] = $meta_data['pgc_sgb_tag'];
@@ -794,6 +869,35 @@ if ( function_exists( 'pgc_sgb_fs' ) ) {
                             }
                         }
                         $postExt = $my_post;
+                        if ( $details_only ) {
+                            $postExt['canEdit'] = current_user_can( 'edit_post', $my_post['id'] );
+                            $preview_id = ( $my_post['type'] === 'image' ? $my_post['id'] : get_post_thumbnail_id( $my_post['id'] ) );
+                            $postExt['fitPreview'] = ( $preview_id ? pgc_sgb_media_folders_get_fit_preview( $preview_id ) : null );
+                            if ( in_array( $my_post['type'], array('video', 'audio'), true ) && $preview_id ) {
+                                $poster = pgc_sgb_media_folders_normalize_image_src( wp_get_attachment_image_src( $preview_id, 'full' ) );
+                                $postExt['poster'] = ( $poster ? array(
+                                    'id' => (int) $preview_id,
+                                ) + $poster : null );
+                                if ( $poster && $my_post['type'] === 'audio' ) {
+                                    $poster_attachment = wp_prepare_attachment_for_js( $preview_id );
+                                    $postExt['poster']['imageSizes'] = $poster_attachment['sizes'] ?? array();
+                                }
+                            }
+                            $external_url = pgc_sgb_remote_video_get_url_from_link_meta( $saved_link );
+                            $postExt['embedProvider'] = ( $my_post['type'] === 'image' ? pgc_sgb_remote_video_get_provider( $external_url ) : '' );
+                            if ( $postExt['embedProvider'] !== '' ) {
+                                $postExt['embedPreview'] = array(
+                                    'src'    => pgc_sgb_remote_video_get_preview_url( $external_url, $postExt['embedProvider'] ),
+                                    'width'  => (int) ($postExt['fitPreview']['width'] ?? $my_post['width'] ?? 0),
+                                    'height' => (int) ($postExt['fitPreview']['height'] ?? $my_post['height'] ?? 0),
+                                );
+                            }
+                            $postExt['externalLink'] = ( $external_url !== '' ? array(
+                                'url'    => $external_url,
+                                'text'   => html_entity_decode( (string) ($link_fields['linkText'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+                                'target' => ( ($link_fields['linkTarget'] ?? '') === '_blank' ? '_blank' : '_self' ),
+                            ) : null );
+                        }
                         // Preserve the attachment permalink under the gallery item's field name.
                         $postExt['postlink'] = $my_post['link'];
                         if ( $attachment_meta_data ) {

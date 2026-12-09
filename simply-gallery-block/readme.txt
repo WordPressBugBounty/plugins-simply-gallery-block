@@ -4,9 +4,9 @@ Plugin URI: https://simplygallery.co
 Contributors: gallerycreator
 Tags: gallery, image gallery, media library folders, video gallery, lightbox
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.1
+Stable tag: 3.5.2
 License: GPL-2.0
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,14 +15,15 @@ Create photo and video galleries with albums, sliders and a lightbox. Includes f
 
 SimpLy Gallery helps you create responsive photo and video galleries, albums, and sliders in the WordPress block editor, with a built-in lightbox for exploring your content.
 
-Start by organizing your media into folders and tags with SimpLy Media Assistant. Turn a selection into a gallery, publish it on its own page, or reuse it across your site with blocks and shortcodes. When you need a local copy of a collection, download its original files as a ZIP from the WordPress admin.
+Organize your files into folders and tags with SimpLy Media Assistant. Use a single item in a SimpLy Media card or turn a selection into a gallery. Publish a gallery on its own page or reuse it across your site with blocks and shortcodes.
 
 Bring photos, video, and audio together in the same gallery, whether you are presenting a portfolio, documenting an event, or sharing a collection of tutorials. Group related galleries into albums so visitors can explore them from one starting point.
 
 = Ready out of the box =
 
+* Build galleries in the WordPress block editor with 8 included gallery blocks and visual controls.
+* Add a single image, video, audio track, or embed as a customizable card with the free SimpLy Media block.
 * Mix images, HTML5 video, and audio with YouTube, Vimeo, VideoPress, and TikTok embeds. Add videos by URL and play them in galleries and the lightbox. Free, no API keys required.
-* Block editor-first editing with 8 included gallery blocks and visual controls.
 * Responsive layouts with controls for desktop and smaller screens.
 * Lightweight YouTube and Vimeo galleries with one active video embed at a time.
 * Static gallery content by default, similar to native WordPress gallery blocks.
@@ -40,6 +41,12 @@ Bring photos, video, and audio together in the same gallery, whether you are pre
 * Optional Media Library and media picker integration, so site owners can choose how deeply SimpLy Assistant appears in their admin workflow.
 
 For more specialized projects, optional PLUS and PRO plans extend these tools: PLUS adds layouts and visual customization, while PRO also adds dynamic galleries built from supported media and content sources.
+
+= SimpLy Media — one media item per card =
+
+Add an image, local video, audio track, or YouTube, Vimeo, VideoPress, or TikTok embed to a post with the free **SimpLy Media** block. Use the SimpLy Media Picker to find items by folder, tag, or video service. Reuse the same media in cards and galleries, and give each card its own title, caption, link, and styling.
+
+Combine cards with WordPress Grid or Columns to link to related posts and galleries. Turn on muted hover previews for short video tutorials. Playback is coordinated across SimpLy cards and galleries, and external players load on demand.
 
 = SimpLy Media Assistant - WordPress Media Library folders =
 
@@ -75,16 +82,6 @@ ZIP Downloads in the plugin settings checks whether your hosting can prepare arc
 Enable SimpLy folders in the Media Library, add the Assistant to native WordPress media pickers, or use the SimpLy Media Picker for SimpLy gallery blocks. You can also use the dedicated Assistant screen without enabling these integrations.
 
 PRO users can additionally build dynamic galleries from SimpLy folders, so published collections can reflect folder changes instead of remaining a one-time static import.
-
-= WordPress media sizes, no extra image copies =
-
-SimpLy Gallery Blocks does not create additional image copies in the WordPress Media Library. For normal gallery display, the plugin uses standard WordPress image sizes, mainly Medium size for thumbnails and Large size for lightbox viewing.
-
-If the Medium size image is too small for a specific frontend layout, SimpLy Gallery can use the Large size image for the thumbnail area when needed. This happens on the frontend with JavaScript and does not create new files in the Media Library.
-
-If you want higher quality thumbnails or larger lightbox images, adjust your WordPress media settings in Settings > Media before uploading images. Existing uploads may need thumbnail regeneration after changing these settings.
-
-PLUS / PRO options can also display the original image size when maximum image quality is needed.
 
 = Albums =
 
@@ -131,6 +128,16 @@ PRO dynamic gallery sources include:
 * FileBird media folders
 * Media Library Assistant attachment categories and tags
 * SimpLy tags
+
+= WordPress media sizes, no extra image copies =
+
+SimpLy Gallery Blocks does not create additional image copies in the WordPress Media Library. For normal gallery display, the plugin uses standard WordPress image sizes, mainly Medium size for thumbnails and Large size for lightbox viewing.
+
+If the Medium size image is too small for a specific frontend layout, SimpLy Gallery can use the Large size image for the thumbnail area when needed. This happens on the frontend with JavaScript and does not create new files in the Media Library.
+
+If you want higher quality thumbnails or larger lightbox images, adjust your WordPress media settings in Settings > Media before uploading images. Existing uploads may need thumbnail regeneration after changing these settings.
+
+PLUS / PRO options can also display the original image size when maximum image quality is needed.
 
 = Main demos =
 
@@ -184,21 +191,21 @@ You can transform the same gallery content between Masonry, Justified, Grid, and
 
 1. Install the plugin from Plugins > Add New in your WordPress dashboard, or upload the plugin ZIP file manually.
 2. Activate SimpLy Gallery Blocks from the Plugins screen.
-3. Open the block editor and add one of the SimpLy Gallery blocks to a post, page, or saved gallery.
+3. Open the block editor and add one of the SimpLy Gallery blocks. To place one media item in a post or page, add SimpLy Media and click Select media.
 
 == Frequently Asked Questions ==
 
 = Is SimpLy Gallery Blocks free? =
-Yes. The core gallery blocks, mixed media gallery workflow, albums, and lightbox features are available in the free plugin.
+Yes. The core gallery blocks, SimpLy Media, mixed media galleries, albums, and lightbox features are available in the free plugin.
 
-= Can I organize the WordPress Media Library into folders? =
-Yes. The free SimpLy Media Assistant includes virtual folders and tags for organizing media. Enable its folder sidebar in the native Media Library or use Media > SimpLy Assistant. Organizing files into folders does not move the originals on your server or change their URLs.
+= Does it work with the WordPress block editor? =
+Yes. SimpLy Gallery Blocks is built around WordPress gallery blocks and is designed to be edited directly inside the WordPress block editor.
 
-= Can I download a media folder as a ZIP file? =
-Yes. In the free plugin, right-click a SimpLy folder in the Assistant or the Media Library sidebar and choose Download. Create the archive, then use Download ZIP to save its original files. This is an authenticated admin workflow. ZIP availability and supported archive sizes depend on your hosting; checks and adjustable limits are available under ZIP Downloads in the plugin settings.
+= How many gallery blocks are included in the free plugin? =
+The free plugin includes 8 WordPress gallery blocks: Masonry, Justified, Grid, Slider / Carousel, Viewer, Albums, Album Navigator, and Saved SimpLy Gallery.
 
 = What media types can I use? =
-You can create galleries with images, self-hosted MP4 video, MP3 audio, and embeds from YouTube, Vimeo, VideoPress, and TikTok.
+You can use images, self-hosted MP4 video, MP3 audio, and embeds from YouTube, Vimeo, VideoPress, and TikTok in SimpLy galleries and individual SimpLy Media cards.
 
 = Can I create poster images for self-hosted videos? =
 Yes. For self-hosted video items, open the item menu in the Items Manager and choose Add Poster. You can select an image from the WordPress Media Library or capture a frame from the video. When a frame is used, SimpLy Gallery creates a new WordPress media attachment and uses it as the video poster.
@@ -209,47 +216,26 @@ A poster image gives native HTML5 video a reliable preview before playback. It i
 = Does SimpLy Gallery load all YouTube or Vimeo players at once? =
 No. Video galleries are thumbnail-first. SimpLy Gallery creates the actual YouTube or Vimeo embed only for the active video, then stops and replaces it when another video is selected. This works for manually added YouTube and Vimeo videos in the free plugin, including lightbox playback.
 
-= How many gallery blocks are included in the free plugin? =
-The free plugin includes 8 WordPress gallery blocks: Masonry, Justified, Grid, Slider / Carousel, Viewer, Albums, Album Navigator, and Saved SimpLy Gallery.
+= What is SimpLy Media Assistant? =
+SimpLy Media Assistant is available from Media > SimpLy Assistant. Use it to organize WordPress media with folders and tags, filter media, upload files, and find items for SimpLy Media cards and galleries.
 
-= Does it work with the WordPress block editor? =
-Yes. SimpLy Gallery Blocks is built around WordPress gallery blocks and is designed to be edited directly inside the WordPress block editor.
+= Can I organize the WordPress Media Library into folders? =
+Yes. The free SimpLy Media Assistant includes virtual folders and tags for organizing media. Enable its folder sidebar in the native Media Library or use Media > SimpLy Assistant. Organizing files into folders does not move the originals on your server or change their URLs.
+
+= Can I choose where SimpLy Assistant appears? =
+Yes. The plugin settings let you choose the level of Assistant integration. You can enable or disable SimpLy folders in the WordPress Media Library, native WordPress media pickers, and the SimpLy gallery block picker workflow. Open Media > SimpLy Assistant, then use Options in the top-right corner of the screen to adjust these integration settings.
+
+= Can I use SimpLy folders with normal gallery creation? =
+Yes. All users can use Import Media from SimpLy Folders/Tags inside SimpLy gallery blocks to quickly create a normal static gallery from already organized media. PRO users can also create dynamic galleries based on selected SimpLy folders.
+
+= Can I download a media folder as a ZIP file? =
+Yes. In the free plugin, right-click a SimpLy folder in the Assistant or the Media Library sidebar and choose Download. Create the archive, then use Download ZIP to save its original files. This is an authenticated admin workflow. ZIP availability and supported archive sizes depend on your hosting; checks and adjustable limits are available under ZIP Downloads in the plugin settings.
 
 = Can I reuse the same gallery in different places? =
 Yes. Saved SimpLy galleries can be reused as public gallery pages, shortcodes, Saved SimpLy Gallery blocks, Elementor widgets, or inside Albums and Album Navigator layouts.
 
 = Can I transform a native WordPress Gallery block into a SimpLy Gallery block? =
 Yes. SimpLy Gallery supports the native WordPress block transform workflow. You can transform a WordPress Gallery block into a SimpLy Gallery layout such as Masonry, Justified, Grid, Slider / Carousel, or Viewer without rebuilding the gallery content from scratch. You can also transform a SimpLy Gallery block back into the native WordPress Gallery block when needed.
-
-= Are galleries static or dynamic? =
-Standard galleries are static by default, similar to native WordPress gallery blocks. Gallery content is saved with the post and updates when you edit the gallery in the WordPress admin. The free Import Media from SimpLy Folders/Tags workflow creates a static gallery snapshot from organized media. PRO dynamic modes can rebuild gallery content from supported sources, including selected SimpLy folders, and cache the result for a custom number of hours per block.
-
-= What is SimpLy Media Assistant? =
-SimpLy Media Assistant is an admin media organization workflow available from Media > SimpLy Assistant. It helps you organize WordPress media with SimpLy folders and tags, filter media, upload files, and reuse organized media in gallery workflows.
-
-= Can I use SimpLy folders with normal gallery creation? =
-Yes. All users can use Import Media from SimpLy Folders/Tags inside SimpLy gallery blocks to quickly create a normal static gallery from already organized media. PRO users can also create dynamic galleries based on selected SimpLy folders.
-
-= Can I choose where SimpLy Assistant appears? =
-Yes. The plugin settings let you choose the level of Assistant integration. You can enable or disable SimpLy folders in the WordPress Media Library, native WordPress media pickers, and the SimpLy gallery block picker workflow. Open Media > SimpLy Assistant, then use Options in the top-right corner of the screen to adjust these integration settings.
-
-= Does SimpLy Gallery create extra image sizes? =
-No. SimpLy Gallery uses the image sizes generated by WordPress, mainly Medium size for thumbnails and Large size for lightbox images. If the Medium size is too small for a frontend layout, the plugin can use the Large size for the thumbnail area when needed, without creating new media files. This keeps the Media Library cleaner and works well with existing WordPress image optimization, CDN, watermark, and media workflows.
-
-= How can I improve gallery image quality? =
-Adjust the default image sizes in Settings > Media before uploading images. If you change those settings after images have already been uploaded, you may need to regenerate thumbnails so WordPress can create the updated image sizes.
-
-= Does SimpLy Gallery support SEO-friendly media output? =
-Yes. Media Indexing is enabled by default and can expose gallery media through static fallback HTML. The recommended mode uses noscript fallback output, and inline HTML output is also available for all users.
-
-= Can I use the lightbox with native WordPress Image and Gallery blocks? =
-Yes. SimpLy Lightbox can work with native WordPress Image and Gallery blocks that use the "Link images to media files" option, as well as linked images and Classic Editor gallery content.
-
-= How is SimpLy Lightbox different from the native WordPress lightbox? =
-SimpLy Lightbox can manage lightbox behavior for a whole post or page. It can group separate Image blocks and native Gallery blocks into one browsable lightbox set with next / previous navigation, while still allowing unique lightbox settings per post or page.
-
-= Where are native WordPress gallery lightbox settings managed? =
-Global defaults are managed from SimpLy Gallery > Lightbox for native WordPress Gallery. Individual post or page settings are managed from the SimpLy Lightbox editor sidebar, opened from the lightbox icon in the editor toolbar.
 
 = Can I create albums? =
 Yes. Albums and Album Navigator are available in the free plugin. They let you group saved galleries under one entry point, while each saved gallery can also be published separately or reused with a shortcode, block, or Elementor widget.
@@ -263,13 +249,38 @@ Yes. Items Manager includes a multi-select mode, so you can select multiple gall
 = Can gallery items be shown in random order? =
 Yes. Random ordering can be selected by the site owner in the WordPress admin. The frontend displays the randomized gallery output without adding a randomize button or extra control for visitors.
 
+= Are galleries static or dynamic? =
+Standard galleries are static by default, similar to native WordPress gallery blocks. Gallery content is saved with the post and updates when you edit the gallery in the WordPress admin. The free Import Media from SimpLy Folders/Tags workflow creates a static gallery snapshot from organized media. PRO dynamic modes can rebuild gallery content from supported sources, including selected SimpLy folders, and cache the result for a custom number of hours per block.
+
 = Are YouTube and Vimeo dynamic galleries included in the free plugin? =
 Add individual YouTube, Vimeo, VideoPress, and TikTok videos by URL in the free plugin. Dynamic gallery sources, including YouTube playlists and Vimeo collections, are available in PRO.
+
+= Can I use the lightbox with native WordPress Image and Gallery blocks? =
+Yes. SimpLy Lightbox can work with native WordPress Image and Gallery blocks that use the "Link images to media files" option, as well as linked images and Classic Editor gallery content.
+
+= How is SimpLy Lightbox different from the native WordPress lightbox? =
+SimpLy Lightbox can manage lightbox behavior for a whole post or page. It can group separate Image blocks and native Gallery blocks into one browsable lightbox set with next / previous navigation, while still allowing unique lightbox settings per post or page.
+
+= Where are native WordPress gallery lightbox settings managed? =
+Global defaults are managed from SimpLy Gallery > Lightbox for native WordPress Gallery. Individual post or page settings are managed from the SimpLy Lightbox editor sidebar, opened from the lightbox icon in the editor toolbar.
+
+= Does SimpLy Gallery create extra image sizes? =
+No. SimpLy Gallery uses the image sizes generated by WordPress, mainly Medium size for thumbnails and Large size for lightbox images. If the Medium size is too small for a frontend layout, the plugin can use the Large size for the thumbnail area when needed, without creating new media files. This keeps the Media Library cleaner and works well with existing WordPress image optimization, CDN, watermark, and media workflows.
+
+= How can I improve gallery image quality? =
+Adjust the default image sizes in Settings > Media before uploading images. If you change those settings after images have already been uploaded, you may need to regenerate thumbnails so WordPress can create the updated image sizes.
+
+= Does SimpLy Gallery support SEO-friendly media output? =
+Yes. Media Indexing is enabled by default and can expose gallery media through static fallback HTML. The recommended mode uses noscript fallback output, and inline HTML output is also available for all users.
 
 = Does SimpLy Gallery Blocks use cookies or collect visitor data? =
 No. The gallery and lightbox features do not require cookies, and the plugin does not collect visitor data. External services such as YouTube or Vimeo may apply their own privacy behavior when their embedded players are loaded.
 
 == Changelog ==
+= 3.5.2 =
+* Added: [SimpLy Media](https://simplygallery.co/simply-media-block/), a free block for displaying a single image, audio track, local video, or supported embed as a customizable card. Select media through SimpLy Assistant and coordinate playback with SimpLy galleries.
+* Fixed: The SimpLy Folders panel could disappear or fail to reopen when collapsed or expanded in the WordPress Media Library.
+
 = 3.5.1 =
 * Added: Free YouTube, Vimeo, VideoPress, and TikTok embeds by URL for galleries and the lightbox. Preview clips and filter by service in SimpLy Assistant. Upload a TikTok poster if needed. No API keys required.
 * Improved: SimpLy folder panels show seven folders initially, keep the active folder visible, and offer a Show more button for the full list.

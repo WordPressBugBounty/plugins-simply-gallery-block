@@ -25,6 +25,54 @@ function pgc_sgb_remote_video_get_youtube_id($url, $path)
 	return $id;
 }
 
+function pgc_sgb_remote_video_get_vimeo_details($parts)
+{
+	if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), array('http', 'https'), true)
+		|| isset($parts['user']) || isset($parts['pass'])) {
+		return null;
+	}
+	$host = strtolower($parts['host'] ?? '');
+	if (!in_array($host, array('vimeo.com', 'www.vimeo.com', 'player.vimeo.com'), true)) {
+		return null;
+	}
+	$pattern = $host === 'player.vimeo.com'
+		? '~^/video/([0-9]+)/?$~D' : '~^/([0-9]+)(?:[/:]([A-Za-z0-9_]+))?/?$~D';
+	if (!preg_match($pattern, $parts['path'] ?? '', $match)) {
+		return null;
+	}
+	$query_hash = '';
+	foreach (explode('&', $parts['query'] ?? '') as $param) {
+		$pair = explode('=', $param, 2);
+		if (urldecode($pair[0]) !== 'h') {
+			continue;
+		}
+		$value = urldecode($pair[1] ?? '');
+		if ($query_hash !== '' || !preg_match('~^[A-Za-z0-9_]+$~D', $value)) {
+			return null;
+		}
+		$query_hash = $value;
+	}
+	$path_hash = $match[2] ?? '';
+	if ($path_hash !== '' && $query_hash !== '' && $path_hash !== $query_hash) {
+		return null;
+	}
+	return array('id' => $match[1], 'hash' => $path_hash !== '' ? $path_hash : $query_hash);
+}
+
+function pgc_sgb_remote_video_get_videopress_id($parts)
+{
+	if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), array('http', 'https'), true)
+		|| isset($parts['user']) || isset($parts['pass'])) {
+		return '';
+	}
+	$host = strtolower($parts['host'] ?? '');
+	if (!in_array($host, array('videopress.com', 'www.videopress.com', 'video.wordpress.com'), true)) {
+		return '';
+	}
+	return preg_match('~^/(?:v|embed)/([A-Za-z0-9_-]{6,12})(?:/|$)~D', $parts['path'] ?? '', $match)
+		? $match[1] : '';
+}
+
 function pgc_sgb_remote_video_get_provider($url)
 {
 	$parts = wp_parse_url(trim($url));
@@ -48,12 +96,12 @@ function pgc_sgb_remote_video_get_provider($url)
 		return preg_match('~^/(?:embed|shorts|v)/[A-Za-z0-9_-]{11}/?$~D', $path) ? 'youtube' : '';
 	}
 
-	if (in_array($host, array('vimeo.com', 'www.vimeo.com'), true)) {
-		return preg_match('~^/[0-9]+(?:(?:/|:)[A-Za-z0-9_]+)?/?$~D', $path) ? 'vimeo' : '';
+	if (pgc_sgb_remote_video_get_vimeo_details($parts)) {
+		return 'vimeo';
 	}
 
-	if (in_array($host, array('videopress.com', 'www.videopress.com'), true)) {
-		return preg_match('~^/v/[A-Za-z0-9_-]{6,12}(?:/|$)~D', $path) ? 'videopress' : '';
+	if (pgc_sgb_remote_video_get_videopress_id($parts) !== '') {
+		return 'videopress';
 	}
 
 	if (in_array($host, array('tiktok.com', 'www.tiktok.com'), true)) {
@@ -143,14 +191,19 @@ function pgc_sgb_remote_video_get_preview_url($url, $provider)
 			$id = pgc_sgb_remote_video_get_youtube_id($url, $path);
 			return 'https://www.youtube-nocookie.com/embed/' . rawurlencode($id) . '?autoplay=1';
 		case 'vimeo':
-			preg_match('~^/([0-9]+)(?:[/:]([A-Za-z0-9_]+))?~', $path, $match);
-			$player = 'https://player.vimeo.com/video/' . $match[1] . '?autoplay=1';
-			return isset($match[2]) ? add_query_arg('h', $match[2], $player) : $player;
+			$vimeo = pgc_sgb_remote_video_get_vimeo_details(wp_parse_url($url));
+			if (!$vimeo) {
+				return '';
+			}
+			$player = 'https://player.vimeo.com/video/' . $vimeo['id'];
+			$query = $vimeo['hash'] !== '' ? array('h' => $vimeo['hash']) : array();
+			return add_query_arg($query + array('autoplay' => '1'), $player);
 		case 'tiktok':
 			$post = pgc_sgb_remote_video_get_tiktok_post($url);
 			return $post ? 'https://www.tiktok.com/player/v1/' . $post['id'] . '?autoplay=1&loop=1&force_muted=0' : '';
 		case 'videopress':
-			return 'https://video.wordpress.com/embed/' . rawurlencode(explode('/', $path)[2]) . '?autoPlay=1';
+			$id = pgc_sgb_remote_video_get_videopress_id(wp_parse_url($url));
+			return $id !== '' ? 'https://video.wordpress.com/embed/' . rawurlencode($id) . '?autoPlay=1' : '';
 	}
 
 	return '';

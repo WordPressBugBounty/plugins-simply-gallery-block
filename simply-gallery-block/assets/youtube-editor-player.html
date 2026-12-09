@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>YouTube</title>
+	<style>
+		body { margin: 0; background: #000; }
+		iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+	</style>
+</head>
+<body>
+	<script src="editor-player-channel.js"></script>
+	<script>
+		(() => {
+			const params = new URLSearchParams(window.location.search);
+			const id = params.get('id');
+			if (!id || !/^[\w-]{11}$/.test(id)) return;
+			const channel = window.pgcSgbEditorPlayerChannel?.(params);
+			const mutedPreview = params.get('mutedPreview') === '1';
+			const trackTime = mutedPreview && params.get('trackTime') === '1';
+			const start = Number(params.get('start'));
+
+			const src = new URL(`/embed/${id}`, 'https://www.youtube.com');
+			src.searchParams.set('autoplay', mutedPreview ? '0' : '1');
+			src.searchParams.set('playsinline', '1');
+			src.searchParams.set('rel', '0');
+			src.searchParams.set('controls', params.get('controls') === '0' ? '0' : '1');
+			if (Number.isSafeInteger(start) && start >= 1) src.searchParams.set('start', start);
+			if (params.get('loop') === '1') {
+				src.searchParams.set('loop', '1');
+				src.searchParams.set('playlist', id);
+			}
+			if (channel) {
+				src.searchParams.set('enablejsapi', '1');
+				src.searchParams.set('origin', window.location.origin);
+			}
+
+			const player = document.createElement('iframe');
+			player.title = 'YouTube';
+			player.allow = 'autoplay; fullscreen';
+			player.allowFullscreen = true;
+			player.referrerPolicy = 'strict-origin-when-cross-origin';
+			player.src = src.href;
+			document.body.appendChild(player);
+
+			if (channel) {
+				let interval;
+				window.onYouTubeIframeAPIReady = () => {
+					new window.YT.Player(player, {
+						events: {
+							onReady({ target }) {
+								if (mutedPreview) target.mute();
+								channel.onCommand((command) => {
+									if (command === 'play') target.playVideo();
+									else if (command === 'pause') target.pauseVideo();
+									else target.unMute();
+								}, ['play', 'pause', 'unmute']);
+								channel.sendStatus('onReady');
+								const status = target.getPlayerState();
+								if (status === 1 || status === 2) channel.sendStatus(status);
+							},
+							onStateChange({ data, target }) {
+								if (trackTime) {
+									window.clearInterval(interval);
+									if (data === 1) {
+										const reportTime = () => channel.sendTime(target.getCurrentTime());
+										reportTime();
+										interval = window.setInterval(reportTime, 250);
+									} else if (data === 0) {
+										channel.sendTime(0);
+									}
+								}
+								channel.sendStatus(data);
+							},
+							onError: () => channel.sendStatus('error'),
+							onAutoplayBlocked: () => channel.sendStatus('autoplayBlocked'),
+						},
+					});
+				};
+				const script = document.createElement('script');
+				script.async = true;
+				script.src = 'https://www.youtube.com/iframe_api';
+				script.addEventListener('error', () => channel.sendStatus('error'));
+				document.head.appendChild(script);
+			}
+		})();
+	</script>
+</body>
+</html>
