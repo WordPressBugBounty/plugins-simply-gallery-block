@@ -6,7 +6,7 @@ Tags: gallery, image gallery, media library folders, video gallery, lightbox
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.2
+Stable tag: 3.5.3
 License: GPL-2.0
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -277,7 +277,8 @@ Yes. Media Indexing is enabled by default and can expose gallery media through s
 No. The gallery and lightbox features do not require cookies, and the plugin does not collect visitor data. External services such as YouTube or Vimeo may apply their own privacy behavior when their embedded players are loaded.
 
 == Changelog ==
-= 3.5.2 =
+= 3.5.3 =
+* Security: Fixed a stored cross-site scripting vulnerability in gallery fallback markup by validating image widths and escaping the srcset attribute.
 * Added: [SimpLy Media](https://simplygallery.co/simply-media-block/), a free block for displaying a single image, audio track, local video, or supported embed as a customizable card. Select media through SimpLy Assistant and coordinate playback with SimpLy galleries.
 * Fixed: The SimpLy Folders panel could disappear or fail to reopen when collapsed or expanded in the WordPress Media Library.
 

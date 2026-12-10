@@ -14,6 +14,17 @@ function pgc_sgb_amp_item(  $item  ) {
     $assetsFolder = PGC_SGB_URL . 'assets/';
     $itemElemant = null;
     $image = array();
+    $srcset = array();
+    $positive_dimension = static function ( $value ) {
+        if ( !is_int( $value ) && !is_string( $value ) ) {
+            return false;
+        }
+        return filter_var( $value, FILTER_VALIDATE_INT, array(
+            'options' => array(
+                'min_range' => 1,
+            ),
+        ) );
+    };
     if ( $item['type'] === 'video' || $item['type'] === 'audio' ) {
         if ( isset( $item['image'] ) && isset( $item['image']['width'] ) && intval( $item['image']['width'] ) >= 150 ) {
             $image['src'] = $item['image']['src'];
@@ -28,33 +39,26 @@ function pgc_sgb_amp_item(  $item  ) {
         }
     } else {
         if ( $item['type'] === 'image' ) {
-            $srcset = '"';
-            if ( isset( $item['sizes'] ) && isset( $item['sizes']['medium'] ) ) {
-                $srcset = $srcset . esc_url( $item['sizes']['medium']['url'] ) . ' ';
-                $srcset = $srcset . (( isset( $item['sizes']['medium']['width'] ) ? $item['sizes']['medium']['width'] : '300' )) . 'w';
+            $medium = $item['sizes']['medium'] ?? null;
+            $large = $item['sizes']['large'] ?? null;
+            foreach ( array($medium, $large, $item) as $size ) {
+                if ( !is_array( $size ) || !is_string( $size['url'] ?? null ) ) {
+                    continue;
+                }
+                $width = $positive_dimension( $size['width'] ?? 300 );
+                $url = esc_url_raw( $size['url'], array('http', 'https') );
+                if ( $width !== false && $url !== '' ) {
+                    $srcset[] = $url . ' ' . $width . 'w';
+                }
             }
-            if ( isset( $item['sizes'] ) && isset( $item['sizes']['large'] ) ) {
-                $srcset = $srcset . ',';
-                $srcset = $srcset . esc_url( $item['sizes']['large']['url'] ) . ' ';
-                $srcset = $srcset . (( isset( $item['sizes']['large']['width'] ) ? $item['sizes']['large']['width'] : '300' )) . 'w';
-            }
-            $srcset = $srcset . ',';
-            $srcset = $srcset . esc_url( $item['url'] ) . ' ';
-            $srcset = $srcset . (( isset( $item['width'] ) ? $item['width'] : '300' )) . 'w';
-            $srcset = $srcset . '" sizes="250px"';
-            if ( isset( $item['sizes'] ) && isset( $item['sizes']['medium'] ) ) {
-                $image['src'] = $item['sizes']['medium']['url'];
-                $image['width'] = ( isset( $item['sizes']['medium']['width'] ) ? $item['sizes']['medium']['width'] : '300' );
-                $image['height'] = ( isset( $item['sizes']['medium']['height'] ) ? $item['sizes']['medium']['height'] : '300' );
-            } else {
-                $image['src'] = $item['url'];
-                $image['width'] = ( isset( $item['width'] ) ? $item['width'] : '300' );
-                $image['height'] = ( isset( $item['height'] ) ? $item['height'] : '300' );
-            }
+            $display = ( is_array( $medium ) && is_string( $medium['url'] ?? null ) ? $medium : $item );
+            $image['src'] = $display['url'] ?? '';
+            $image['width'] = $display['width'] ?? 300;
+            $image['height'] = $display['height'] ?? 300;
         }
     }
     if ( $item['type'] === 'image' || $item['type'] === 'audio' ) {
-        $itemElemant = '<img alt="' . esc_attr( ( isset( $item['alt'] ) ? $item['alt'] : '' ) ) . '" width="' . esc_attr( $image['width'] ) . '" height="' . esc_attr( $image['height'] ) . '" loading="lazy" ' . 'src="' . esc_url( $image['src'] ) . '"' . (( isset( $srcset ) ? ' srcset=' . $srcset : '' )) . '/>';
+        $itemElemant = '<img alt="' . esc_attr( ( isset( $item['alt'] ) ? $item['alt'] : '' ) ) . '" width="' . esc_attr( ( $positive_dimension( $image['width'] ) ?: 300 ) ) . '" height="' . esc_attr( ( $positive_dimension( $image['height'] ) ?: 300 ) ) . '" loading="lazy" ' . 'src="' . esc_url( $image['src'] ) . '"' . (( $srcset ? ' srcset="' . esc_attr( implode( ', ', $srcset ) ) . '" sizes="250px"' : '' )) . '/>';
         if ( $item['type'] === 'audio' ) {
             $audioEl = '<audio controls src="' . esc_url( $item['url'] ) . '"></audio>';
             $itemElemant = $itemElemant . $audioEl;
