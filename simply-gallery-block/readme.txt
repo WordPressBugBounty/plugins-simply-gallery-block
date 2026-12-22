@@ -1,4 +1,4 @@
-=== SimpLy Gallery ===
+=== SimpLy Gallery – Photo & Video Gallery, Media Folders ===
 Author URI: https://blockslib.com/
 Plugin URI: https://simplygallery.co
 Contributors: gallerycreator
@@ -6,7 +6,7 @@ Tags: gallery, image gallery, media library folders, video gallery, lightbox
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.5.3
+Stable tag: 3.5.4
 License: GPL-2.0
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,8 @@ Open Media > SimpLy Assistant to browse, upload, and organize your files. You ca
 * Turn an organized folder or tag into a static gallery with Import Media from SimpLy Folders/Tags.
 * Download a folder's original files together as a ZIP archive.
 
+To share the videos uploaded to a project folder in a given month, select the folder, choose **Video** and the month, then copy the address from your browser. A teammate with access to SimpLy Assistant can open the same filtered view. Use your browser's Back and Forward buttons to revisit previous filter combinations.
+
 Attachment Organization shows a file's assigned folders and available folders, so you can add or remove memberships with a click. When removing files from multiple folders through Unassigned, choose which folder memberships to remove. Files shared by multiple folders remain the same media items: editing a file or deleting it from the Media Library affects every collection that uses it.
 
 **Download media folders as ZIP**
@@ -101,7 +103,9 @@ Items Manager also includes a multi-select mode, so you can select a group of ga
 
 When Tags Filter is enabled for the block, those tags appear above the gallery so visitors can filter gallery items on the frontend.
 
-The basic Tags Filter is available for gallery blocks in the free plugin. PLUS / PRO plans add more control over which tags appear in a specific gallery or block, along with advanced options such as deep linking.
+Enable multiple tag selection to help visitors explore related work or narrow down to the right product. Choose whether items must match any or all selected tags. In the premium Portfolio, Portfolio2, and List blocks, enable tag deep linking so visitors can share a link that opens the gallery with their selection already applied.
+
+The basic Tags Filter is available for gallery blocks in the free plugin. PLUS / PRO plans add more control over which tags appear in a specific gallery or block.
 
 = Page-level lightbox for WordPress content =
 
@@ -277,6 +281,10 @@ Yes. Media Indexing is enabled by default and can expose gallery media through s
 No. The gallery and lightbox features do not require cookies, and the plugin does not collect visitor data. External services such as YouTube or Vimeo may apply their own privacy behavior when their embedded players are loaded.
 
 == Changelog ==
+= 3.5.4 =
+* Added: Shareable links to filtered results in SimpLy Media Assistant, with browser Back and Forward support for restoring filters.
+* Added: Optional multi-select for gallery tag filters. Match any or all selected tags. Portfolio, Portfolio2, and List support shareable links that restore the selected tags.
+
 = 3.5.3 =
 * Security: Fixed a stored cross-site scripting vulnerability in gallery fallback markup by validating image widths and escaping the srcset attribute.
 * Added: [SimpLy Media](https://simplygallery.co/simply-media-block/), a free block for displaying a single image, audio track, local video, or supported embed as a customizable card. Select media through SimpLy Assistant and coordinate playback with SimpLy galleries.
